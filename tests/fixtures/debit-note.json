@@ -1,0 +1,94 @@
+{
+  "number": 1,
+  "type_document_id": 5,
+  "date": "2026-12-11",
+  "time": "15:30:00",
+  "prefix": "ND",
+  "sendmail": false,
+  "notes": "Intereses de mora",
+  "discrepancyresponsecode": 1,
+  "billing_reference": {
+    "number": "SETP990000001",
+    "uuid": "af8eaffc8985ba3c76ed45c8ca6999b19486b00f191ec9c5fc61293aabb9a9ffd0b213e5c96e3e45542123714ebff359",
+    "issue_date": "2026-12-11"
+  },
+  "customer": {
+    "identification_number": "900765432",
+    "dv": "6",
+    "name": "CLIENTE DEMO S.A.S.",
+    "phone": "3104567890",
+    "address": "CRA 45 # 10-20",
+    "email": "cliente@example.com",
+    "merchant_registration": "0000001",
+    "type_document_identification_id": 6,
+    "type_organization_id": 1,
+    "type_liability_id": 14,
+    "municipality_id": 820,
+    "type_regime_id": 1
+  },
+  "allowance_charges": [
+    {
+      "discount_id": 1,
+      "charge_indicator": true,
+      "allowance_charge_reason": "RECARGO",
+      "amount": "500.00",
+      "base_amount": "10000.00"
+    }
+  ],
+  "requested_monetary_totals": {
+    "line_extension_amount": "10000.00",
+    "tax_exclusive_amount": "10000.00",
+    "tax_inclusive_amount": "11900.00",
+    "charge_total_amount": "500.00",
+    "payable_amount": "12400.00"
+  },
+  "tax_totals": [
+    {
+      "tax_id": 1,
+      "tax_amount": "1900.00",
+      "percent": "19.00",
+      "taxable_amount": "10000.00"
+    }
+  ],
+  "debit_note_lines": [
+    {
+      "unit_measure_id": 70,
+      "invoiced_quantity": "1",
+      "line_extension_amount": "10000.00",
+      "free_of_charge_indicator": false,
+      "tax_totals": [
+        {
+          "tax_id": 1,
+          "tax_amount": "1900.00",
+          "taxable_amount": "10000.00",
+          "percent": "19.00"
+        }
+      ],
+      "description": "INTERESES",
+      "code": "INT-1",
+      "type_item_identification_id": 4,
+      "price_amount": "10000.00",
+      "base_quantity": "1"
+    },
+    {
+      "unit_measure_id": 70,
+      "invoiced_quantity": "1",
+      "line_extension_amount": "0.00",
+      "free_of_charge_indicator": true,
+      "tax_totals": [
+        {
+          "tax_id": 1,
+          "tax_amount": "0.00",
+          "taxable_amount": "0.00",
+          "percent": "0.00"
+        }
+      ],
+      "description": "OBSEQUIO",
+      "code": "OBS-1",
+      "type_item_identification_id": 4,
+      "price_amount": "2000.00",
+      "base_quantity": "1",
+      "reference_price_id": 1
+    }
+  ]
+}

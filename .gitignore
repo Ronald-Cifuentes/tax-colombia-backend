@@ -1,0 +1,11 @@
+/target
+/.cargo/config.toml
+/.cargo/config
+/.ai/
+/.scannerwork
+.env
+.env.*
+.infisical.json
+*.log
+.DS_Store
+.infisical.yaml

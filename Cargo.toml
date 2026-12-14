@@ -1,0 +1,69 @@
+[package]
+name = "dian-server"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+license = "MIT"
+description = "apidian-compatible HTTP API for Colombian DIAN electronic invoicing with persistence, mail and webhooks"
+repository = "https://github.com/Ronald-Cifuentes/tax-colombia-backend"
+readme = "README.md"
+keywords = ["dian", "apidian", "colombia", "invoice", "server"]
+categories = ["web-programming::http-server"]
+include = ["/src", "/tests", "/README.md", "/LICENSE"]
+
+[dependencies]
+aes-siv = "0.8"
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "password-hash", "getrandom"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio", "matched-path", "multipart"] }
+base64 = "0.23.1"
+bcrypt = "0.19"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+dian = "0.1.0"
+dian-db = "0.1.0"
+dian-payroll = "0.1.0"
+dian-pdf = "0.1.0"
+dian-signature = "0.1.0"
+dian-transmission = "0.1.0"
+form_urlencoded = "1.2.3"
+getrandom = "0.4.4"
+hmac = "0.13"
+ipnet = "2.12"
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
+lopdf = { version = "0.48", default-features = false }
+regex = "1"
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
+roxmltree = "0.21.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.11.3"
+sqlx = { version = "0.9", default-features = false, features = ["mysql", "runtime-tokio", "tls-rustls-aws-lc-rs", "chrono", "json", "migrate", "derive"] }
+subtle = "2.6"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "fs", "process", "io-util", "signal", "time", "sync"] }
+tower-http = { version = "0.7", features = ["cors", "limit", "request-id", "trace", "timeout"] }
+tracing = "0.1"
+tracing-appender = "0.2.5"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "json", "env-filter", "std", "ansi", "registry"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[dev-dependencies]
+dian-test-credentials = "0.1.0"
+http-body-util = "0.1"
+tokio = { version = "1", features = ["test-util"] }
+tower = { version = "0.5", default-features = false, features = ["util"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true

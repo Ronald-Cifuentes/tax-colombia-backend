@@ -1,0 +1,27 @@
+{
+    "type_document_id": 10,
+    "establishment_name": "TORRE SOFTWARE",
+    "establishment_address": "CLL 11 NRO 21-73 BRR LA CABAÑA",
+    "establishment_phone": "3226563672",
+    "establishment_municipality": 600,
+    "establishment_email": "alternate_email@alternate.com",
+    "head_note": "PRUEBA DE TEXTO LIBRE QUE DEBE POSICIONARSE EN EL ENCABEZADO DE PAGINA DE LA REPRESENTACION GRAFICA DE LA FACTURA ELECTRONICA VALIDACION PREVIA DIAN",
+    "foot_note": "PRUEBA DE TEXTO LIBRE QUE DEBE POSICIONARSE EN EL PIE DE PAGINA DE LA REPRESENTACION GRAFICA DE LA FACTURA ELECTRONICA VALIDACION PREVIA DIAN",
+    "type_note": 2,
+    "predecessor": {
+        "predecessor_number": 100003,
+        "predecessor_cune": "f82fc0af4e13aa1b12e532471f437fa5e56595bfa99a36b7d102e70c827ff174cd20977fec3e0c5a904ff1c4c3a44364",
+        "predecessor_issue_date": "2021-07-28"
+    },
+    "period":{
+        "admision_date": "2018-10-10",
+        "settlement_start_date": "2021-07-01",
+        "settlement_end_date": "2021-07-15",
+        "worked_time": "15.00",
+        "issue_date": "2021-07-28"
+    },
+    "prefix": "NA",
+    "consecutive": 100003,
+    "payroll_period_id": 4,
+    "notes": "PRUEBA DE ENVIO DE NOMINA DE AJUSTE ELECTRONICA - ELIMINAR"
+}

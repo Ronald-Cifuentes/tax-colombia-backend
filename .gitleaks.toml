@@ -1,0 +1,43 @@
+title = "Tax Colombia secret policy"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "credential-literal"
+description = "Literal value assigned to a password, secret, token or key field"
+regex = '''(?i)\b[\w-]*(?:password|passwd|pwd|secret|token|api_?key|private_?key|operator_?key|secrets_?key)["']?\s*(?::|=>|=)\s*["']([^"'\s]{4,})["']'''
+secretGroup = 1
+keywords = ["password", "passwd", "pwd", "secret", "token", "apikey", "api_key", "private_key", "privatekey", "operator_key", "operatorkey", "secrets_key", "secretskey"]
+
+[[rules]]
+id = "password-hash"
+description = "bcrypt or Argon2 password hash"
+regex = '''\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}|\$argon2(?:id|i|d)\$v=\d+\$m=\d+,t=\d+,p=\d+\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+'''
+keywords = ["$2a$", "$2b$", "$2y$", "$argon2"]
+
+[[allowlists]]
+description = "Public DIAN habilitation test technical key, required for byte-exact apidian parity"
+regexTarget = "match"
+regexes = ['''fc8eac422eba16e22ffd8c6f94b3f40a6e38162c''']
+
+[[allowlists]]
+description = "Document hashes and identifiers that are not secrets: CUFE/CUDE in QR links, XML Id attributes, DIAN zip keys"
+regexTarget = "match"
+regexes = [
+  '''documentkey=[0-9a-f]{96}''',
+  '''(?i)cufe\w*["']?\s*[:=]\s*["'][0-9a-f]{96}["']''',
+  '''KeyInfo Id="''',
+  '''zipkey"\s*:\s*"[0-9a-f-]{36}"''',
+]
+
+[[allowlists]]
+description = "Interface texts and validation messages translate field names; they hold labels, never values"
+targetRules = ["credential-literal"]
+paths = ['''(^|/)texts\.json$''', '''(^|/)src/validation/messages\.rs$''']
+
+[[allowlists]]
+description = "Environment references and documented placeholders carry no value"
+targetRules = ["credential-literal"]
+regexTarget = "secret"
+regexes = ['''^\$\{[A-Za-z_][A-Za-z0-9_]*(?::-[^}]*)?\}$''', '''^<[^<>]+>$''']

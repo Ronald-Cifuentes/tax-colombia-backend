@@ -1,0 +1,28 @@
+model	query
+Country	SELECT * FROM countries ORDER BY id
+CreditNoteDiscrepancyResponse	SELECT * FROM credit_note_discrepancy_responses ORDER BY id
+DebitNoteDiscrepancyResponse	SELECT * FROM debit_note_discrepancy_responses ORDER BY id
+Department	SELECT id, name, code, created_at, updated_at FROM departments ORDER BY id
+Discount	SELECT * FROM discounts ORDER BY id
+Event	SELECT * FROM events ORDER BY id
+HealthTypeDocumentIdentification	SELECT * FROM health_type_document_identifications ORDER BY id
+Incoterm	SELECT * FROM incoterms ORDER BY id
+Language	SELECT * FROM languages ORDER BY id
+Municipality	SELECT * FROM municipalities ORDER BY id
+PaymentForm	SELECT * FROM payment_forms ORDER BY id
+PaymentMethod	SELECT * FROM payment_methods ORDER BY id
+ReferencePrice	SELECT * FROM reference_prices ORDER BY id
+Tax	SELECT * FROM taxes ORDER BY id
+TypeCurrency	SELECT * FROM type_currencies ORDER BY id
+TypeDiscount	SELECT * FROM type_discounts ORDER BY id
+TypeDocumentIdentification	SELECT * FROM type_document_identifications ORDER BY id
+TypeDocument	SELECT * FROM type_documents ORDER BY id
+TypeEnvironment	SELECT * FROM type_environments ORDER BY id
+TypeGenerationTransmition	SELECT * FROM type_generation_transmitions ORDER BY id
+TypeItemIdentification	SELECT * FROM type_item_identifications ORDER BY id
+TypeLiability	SELECT * FROM type_liabilities ORDER BY id
+TypeOperation	SELECT * FROM type_operations ORDER BY id
+TypeOrganization	SELECT * FROM type_organizations ORDER BY id
+TypeRegime	SELECT * FROM type_regimes ORDER BY id
+TypeRejection	SELECT * FROM type_rejections ORDER BY id
+UnitMeasure	SELECT * FROM unit_measures ORDER BY id

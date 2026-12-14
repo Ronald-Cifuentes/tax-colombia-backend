@@ -1,0 +1,343 @@
+{
+	"type_document_id": 10,
+    "establishment_name": "TORRE SOFTWARE",
+    "establishment_address": "CLL 11 NRO 21-73 BRR LA CABAÑA",
+    "establishment_phone": "3226563672",
+    "establishment_municipality": 600,
+    "establishment_email": "alternate_email@alternate.com",
+    "head_note": "PRUEBA DE TEXTO LIBRE QUE DEBE POSICIONARSE EN EL ENCABEZADO DE PAGINA DE LA REPRESENTACION GRAFICA DE LA FACTURA ELECTRONICA VALIDACION PREVIA DIAN",
+    "foot_note": "PRUEBA DE TEXTO LIBRE QUE DEBE POSICIONARSE EN EL PIE DE PAGINA DE LA REPRESENTACION GRAFICA DE LA FACTURA ELECTRONICA VALIDACION PREVIA DIAN",    
+    "type_note": 1,
+    "predecessor": {
+        "predecessor_number": 1,
+        "predecessor_cune": "df06457cc64437d243d7c406f28471d08e623a160a0266fced43fe57b9a7601de0cdfd33fd3d374f726cc48fbaaf8468",
+        "predecessor_issue_date": "2021-07-28"
+    },
+    "period":{
+        "admision_date": "2021-01-01",
+        "settlement_start_date": "2021-03-01",
+        "settlement_end_date": "2021-03-31",
+        "worked_time": 750,
+        "issue_date": "2021-07-29"
+    },
+	"worker_code": "41946692",
+	"prefix": "NA",
+	"consecutive": 100020,
+    "payroll_period_id": 4,
+    "notes": "PRUEBA DE ENVIO DE NOMINA ELECTRONICA",
+	"worker": {
+		"type_worker_id": 1,
+		"sub_type_worker_id": 1,
+		"payroll_type_document_identification_id": 1,
+		"municipality_id": 822,
+		"type_contract_id": 1,
+		"high_risk_pension": false,
+		"identification_number": 41946692,
+		"surname": "CARDONA",
+        "second_surname": "VILLADA",
+		"first_name": "ELIZABETH",
+		"address": "BRR LIMONAR MZ 6 CS 3 ET 1",
+        "integral_salarary": false,
+        "salary": "1500000.00"
+	},
+	"payment": {
+		"payment_method_id": 10,
+		"bank_name": "BANCO DAVIVIENDA",
+		"account_type": "AHORROS",
+		"account_number": "126070603280"
+	},	
+    "payment_dates": [
+        {
+            "payment_date": "2021-03-10"
+        },
+        {
+            "payment_date": "2021-03-15"
+        }
+    ],    
+	"accrued": {
+		"worked_days": 30,
+		"salary": "750000.00",
+		"transportation_allowance": "109000.00",
+        "HEDs": [
+            {
+                "start_time": "2021-03-01T18:00:00",
+                "end_time": "2021-03-01T19:00:00",
+                "quantity": 1,
+                "percentage": 1,
+                "payment": "7812.50"
+            },
+            {
+                "start_time": "2021-03-02T18:00:00",
+                "end_time": "2021-03-02T19:00:00",
+                "quantity": 1,
+                "percentage": 1,
+                "payment": "7812.50"
+            }
+        ],
+        "HENs": [
+            {
+                "start_time": "2021-03-01T21:00:00",
+                "end_time": "2021-03-01T22:00:00",
+                "quantity": 1,
+                "percentage": 2,
+                "payment": "10937.50"
+            }
+        ],
+        "HRNs": [
+            {
+                "start_time": "2021-03-01T21:00:00",
+                "end_time": "2021-03-01T22:00:00",
+                "quantity": 1,
+                "percentage": 3,
+                "payment": "8437.50"
+            },
+            {
+                "start_time": "2021-03-02T21:00:00",
+                "end_time": "2021-03-02T22:00:00",
+                "quantity": 1,
+                "percentage": 3,
+                "payment": "8437.50"
+            }
+        ],
+        "HEDDFs": [
+            {
+                "start_time": "2021-03-01T21:00:00",
+                "end_time": "2021-03-01T22:00:00",
+                "quantity": 1,
+                "percentage": 4,
+                "payment": "12500.00"
+            }
+        ],
+        "HRDDFs": [
+            {
+                "start_time": "2021-03-01T16:00:00",
+                "end_time": "2021-03-01T17:00:00",
+                "quantity": 1,
+                "percentage": 5,
+                "payment": "10937.50"
+            },
+            {
+                "start_time": "2021-03-02T16:00:00",
+                "end_time": "2021-03-02T17:00:00",
+                "quantity": 1,
+                "percentage": 5,
+                "payment": "10937.50"
+            }
+        ],
+        "HENDFs": [
+            {
+                "start_time": "2021-03-01T21:00:00",
+                "end_time": "2021-03-01T22:00:00",
+                "quantity": 1,
+                "percentage": 6,
+                "payment": "15625.00"
+            }
+        ],
+        "HRNDFs": [
+            {
+                "start_time": "2021-03-01T21:00:00",
+                "end_time": "2021-03-01T22:00:00",
+                "quantity": 1,
+                "percentage": 7,
+                "payment": "13125.00"
+            }
+        ],
+        "common_vacation": [
+            {
+                "start_date": "2021-03-01",
+                "end_date": "2021-03-10",
+                "quantity": 10,
+                "payment": "500000.00"
+            }
+        ],
+        "paid_vacation": [
+            {
+                "quantity": 5,
+                "payment": "250000.00"
+            }
+        ],
+        "service_bonus": [
+            {
+                "quantity": 365,
+                "payment": "1500000.00",
+                "paymentNS": "250000.00"
+            }
+        ],
+        "severance": [
+            {
+                "payment": "1500000.00",
+                "percentage": "12",
+                "interest_payment": "180000.00"
+            }
+        ],
+        "work_disabilities": [
+            {
+                "start_date": "2021-03-05",
+                "end_date": "2021-03-10",
+                "type": 3,
+                "quantity": 5,
+                "payment": "250000.00"
+            },
+            {
+                "start_date": "2021-03-11",
+                "end_date": "2021-03-15",
+                "type": 3,
+                "quantity": 5,
+                "payment": "250000.00"
+            }
+        ],
+        "maternity_leave": [
+            {
+                "start_date": "2021-03-11",
+                "end_date": "2021-03-15",
+                "quantity": 5,
+                "payment": "250000.00"
+            }
+        ],
+        "paid_leave": [
+            {
+                "start_date": "2021-03-11",
+                "end_date": "2021-03-15",
+                "quantity": 5,
+                "payment": "250000.00"
+            }
+        ],
+        "non_paid_leave": [
+            {
+                "start_date": "2021-03-11",
+                "end_date": "2021-03-15",
+                "quantity": 5
+            }
+        ],
+        "bonuses": [
+            {
+                "salary_bonus": "100000.00"
+            },
+            {
+                "salary_bonus": "95000.00",
+                "non_salary_bonus": "50000.00"
+            }
+        ],
+        "aid": [
+            {
+                "salary_assistance": "95000.00",
+                "non_salary_assistance": "50000.00"
+            }
+        ],
+        "legal_strike": [
+            {
+                "start_date": "2021-03-01",
+                "end_date": "2021-03-10",
+                "quantity": 10
+            }
+        ],
+        "other_concepts": [
+            {
+                "salary_concept": "35000",
+                "non_salary_concept": "50000",
+                "description_concept": "INGRESO POR OTROS CONCEPTOS"
+            }
+        ],
+        "compensations": [
+            {
+                "ordinary_compensation": "135000",
+                "extraordinary_compensation": "250000"
+            }
+        ],
+        "epctv_bonuses": [
+            {
+                "paymentS": "135000",
+                "paymentNS": "250000",
+                "salary_food_payment": "135000",
+                "non_salary_food_payment": "250000"
+            }
+        ],
+        "commissions": [
+            {
+                "commission": "135000"
+            },
+            {
+                "commission": "155000"
+            }
+        ],
+        "third_party_payments": [
+            {
+                "third_party_payment": "155000"
+            }
+        ],
+        "advances": [
+            {
+                "advance": "135000"
+            },
+            {
+                "advance": "50000"
+            }
+        ],
+        "endowment": "250000.00",
+        "sustenance_support": "1350000.00",
+        "telecommuting": "250000.00",
+        "withdrawal_bonus": "250000.00",
+        "compensation": "135000.00",
+        "accrued_total": "5145562.50"
+	},
+	"deductions": {
+		"eps_type_law_deductions_id": 1,
+		"eps_deduction": "60000.00",
+		"pension_type_law_deductions_id": 5,
+		"pension_deduction": "60000.00",
+        "fondossp_type_law_deductions_id": 3,
+        "fondosp_deduction_SP": "60000.00",
+        "fondossp_sub_type_law_deductions_id": 4,
+        "fondosp_deduction_sub": "30000.00",
+        "labor_union": [
+            {
+                "percentage": "2.00",
+                "deduction": "30000.00"
+            }
+        ],
+        "sanctions": [
+            {
+                "public_sanction": "300000.00",
+                "private_sanction": "130000.00"
+            }
+        ],
+        "orders": [
+            {
+                "description": "LIBRANZA POR PEDIDO NRO 34256 GRUPO EXITO",
+                "deduction": "13000.00"
+            }
+        ],
+        "third_party_payments": [
+            {
+                "third_party_payment": "155000"
+            },
+            {
+                "third_party_payment": "59000"
+            }
+        ],
+        "advances": [
+            {
+                "advance": "255000"
+            },
+            {
+                "advance": "79000"
+            }
+        ],
+        "other_deductions": [
+            {
+                "other_deduction": "133000"
+            }
+        ],
+        "voluntary_pension": "158000.00",
+        "withholding_at_source": "65000.00",
+        "afc": "33500.00",
+        "cooperative": "25000.00",
+        "tax_liens": "38500.00",
+        "supplementary_plan": "65000.00",
+        "education": "59000.00",
+        "refund": "47000.00",
+        "debt": "39000",
+        "deductions_total": "120000.00"
+	}
+}
+

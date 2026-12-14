@@ -1,0 +1,130 @@
+{
+  "number": 1,
+  "type_document_id": 4,
+  "date": "2026-12-11",
+  "time": "15:00:00",
+  "prefix": "NC",
+  "sendmail": false,
+  "notes": "Devolución parcial",
+  "discrepancyresponsecode": 2,
+  "discrepancyresponsedescription": "Anulación",
+  "billing_reference": {
+    "number": "SETP990000001",
+    "uuid": "af8eaffc8985ba3c76ed45c8ca6999b19486b00f191ec9c5fc61293aabb9a9ffd0b213e5c96e3e45542123714ebff359",
+    "issue_date": "2026-12-11"
+  },
+  "invoice_period": {
+    "start_date": "2026-12-01",
+    "end_date": "2026-12-31"
+  },
+  "order_reference": {
+    "id_order": "OC-77",
+    "issue_date_order": "2026-12-01"
+  },
+  "idcurrency": 35,
+  "calculationrate": "1",
+  "calculationratedate": "2026-12-11",
+  "customer": {
+    "identification_number": "900765432",
+    "name": "CLIENTE DEMO S.A.S.",
+    "phone": "3104567890",
+    "address": "CRA 45 # 10-20",
+    "email": "cliente@example.com",
+    "merchant_registration": "0000001",
+    "type_document_identification_id": 6,
+    "type_organization_id": 1,
+    "type_liability_id": 14,
+    "municipality_id": 820,
+    "type_regime_id": 1
+  },
+  "allowance_charges": [
+    {
+      "discount_id": 1,
+      "charge_indicator": false,
+      "allowance_charge_reason": "DESCUENTO",
+      "amount": "1000.00",
+      "base_amount": "100000.00"
+    }
+  ],
+  "legal_monetary_totals": {
+    "line_extension_amount": "100000.00",
+    "tax_exclusive_amount": "100000.00",
+    "tax_inclusive_amount": "119000.00",
+    "allowance_total_amount": "1000.00",
+    "payable_amount": "118000.00"
+  },
+  "tax_totals": [
+    {
+      "tax_id": 1,
+      "tax_amount": "19000.00",
+      "percent": "19.00",
+      "taxable_amount": "100000.00"
+    }
+  ],
+  "with_holding_tax_total": [
+    {
+      "tax_id": 6,
+      "tax_amount": "2500.00",
+      "percent": "2.50",
+      "taxable_amount": "100000.00"
+    }
+  ],
+  "credit_note_lines": [
+    {
+      "unit_measure_id": 70,
+      "invoiced_quantity": "1",
+      "line_extension_amount": "100000.00",
+      "free_of_charge_indicator": false,
+      "tax_totals": [
+        {
+          "tax_id": 1,
+          "tax_amount": "19000.00",
+          "taxable_amount": "100000.00",
+          "percent": "19.00"
+        }
+      ],
+      "description": "DEVOLUCION PRODUCTO",
+      "code": "P-001",
+      "type_item_identification_id": 4,
+      "price_amount": "100000.00",
+      "base_quantity": "1",
+      "notes": "Nota de linea",
+      "brandname": "MARCA",
+      "modelname": "MODELO",
+      "allowance_charges": [
+        {
+          "charge_indicator": false,
+          "allowance_charge_reason": "DESCUENTO LINEA",
+          "amount": "0.00",
+          "base_amount": "100000.00"
+        }
+      ]
+    },
+    {
+      "unit_measure_id": 70,
+      "invoiced_quantity": "1",
+      "line_extension_amount": "0.00",
+      "free_of_charge_indicator": true,
+      "tax_totals": [
+        {
+          "tax_id": 1,
+          "tax_amount": "0.00",
+          "taxable_amount": "0.00",
+          "percent": "0.00"
+        }
+      ],
+      "description": "MUESTRA GRATIS",
+      "code": "P-002",
+      "type_item_identification_id": 4,
+      "price_amount": "100000.00",
+      "base_quantity": "1",
+      "reference_price_id": 3,
+      "is_RNDC": true,
+      "RNDC_consignment_number": "777",
+      "internal_consignment_number": "I-7",
+      "value_consignment": "500",
+      "unit_measure_consignment_id": 70,
+      "quantity_consignment": "1"
+    }
+  ]
+}

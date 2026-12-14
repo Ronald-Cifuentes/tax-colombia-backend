@@ -1,0 +1,70 @@
+{
+	"type_document_id": 9,
+    "establishment_name": "TORRE SOFTWARE",
+    "establishment_address": "CLL 11 NRO 21-73 BRR LA CABAÑA",
+    "establishment_phone": "3226563672",
+    "establishment_municipality": 600,
+    "establishment_email": "alternate_email@alternate.com",
+    "head_note": "PRUEBA DE TEXTO LIBRE QUE DEBE POSICIONARSE EN EL ENCABEZADO DE PAGINA DE LA REPRESENTACION GRAFICA DE LA FACTURA ELECTRONICA VALIDACION PREVIA DIAN",
+    "foot_note": "PRUEBA DE TEXTO LIBRE QUE DEBE POSICIONARSE EN EL PIE DE PAGINA DE LA REPRESENTACION GRAFICA DE LA FACTURA ELECTRONICA VALIDACION PREVIA DIAN",  
+    "novelty":{
+        "novelty": false,
+        "uuidnov": ""
+    },
+    "period":{
+        "admision_date": "2018-10-10",
+        "settlement_start_date": "2021-07-01",
+        "settlement_end_date": "2021-07-31",
+        "worked_time": "785.00",
+        "issue_date": "2021-07-28"
+    },
+    "sendmail": true,
+    "sendmailtome": true,
+	"worker_code": "41946692",
+	"prefix": "NI",
+	"consecutive": 100051,
+    "payroll_period_id": 4,
+    "notes": "PRUEBA DE ENVIO DE NOMINA ELECTRONICA",
+	"worker": {
+		"type_worker_id": 1,
+		"sub_type_worker_id": 1,
+		"payroll_type_document_identification_id": 3,
+		"municipality_id": 822,
+		"type_contract_id": 1,
+		"high_risk_pension": false,
+		"identification_number": 41946692,
+		"surname": "CARDONA",
+        "second_surname": "VILLADA",
+		"first_name": "ELIZABETH",
+        "middle_name": null,
+		"address": "BRR LIMONAR MZ 6 CS 3 ET 1",
+        "integral_salarary": false,
+        "salary": "1500000.00",
+        "email": "somemail@somehost.com"
+	},
+	"payment": {
+		"payment_method_id": 10,
+		"bank_name": "BANCO DAVIVIENDA",
+		"account_type": "AHORROS",
+		"account_number": "126070603280"
+	},	
+    "payment_dates": [
+        {
+            "payment_date": "2021-03-10"
+        }
+    ],    
+	"accrued": {
+		"worked_days": 30,
+		"salary": "750000.00",
+        "transportation_allowance": "115000.00",
+        "accrued_total": "859000.00"
+	},
+	"deductions": {
+		"eps_type_law_deductions_id": 1,
+		"eps_deduction": "60000.00",
+		"pension_type_law_deductions_id": 5,
+		"pension_deduction": "60000.00",
+        "deductions_total": "120000.00"
+	}
+}
+

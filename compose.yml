@@ -1,0 +1,192 @@
+name: tax-colombia-backend
+
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-mariadb: &mariadb
+  <<: *hardened
+  image: mariadb:11.8.10@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+  user: "999:999"
+  command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+  healthcheck:
+    test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+    start_period: 2m
+    start_interval: 1s
+    interval: 30s
+    timeout: 5s
+    retries: 3
+
+services:
+  mariadb:
+    <<: *mariadb
+    read_only: false
+    environment:
+      MARIADB_DATABASE: db_api
+      MARIADB_USER: user_api
+      MARIADB_PASSWORD_FILE: /run/secrets/db_password
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+    secrets:
+      - source: db_password
+        uid: "999"
+        gid: "999"
+        mode: 0400
+      - source: db_root_password
+        uid: "999"
+        gid: "999"
+        mode: 0400
+    volumes:
+      - mariadb:/var/lib/mysql
+    tmpfs:
+      - /run/mysqld:uid=999,gid=999
+      - /tmp:uid=999,gid=999
+    networks: [database]
+    stop_grace_period: 1m
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 1G
+          pids: 256
+
+  api:
+    <<: *hardened
+    read_only: false
+    build:
+      context: .
+      target: runtime
+    pull_policy: build
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database_url
+      SECRETS_KEY_FILE: /run/secrets/secrets_key
+      API_KEY_FILE: /run/secrets/api_key
+      APP_URL: ${APP_URL:-http://127.0.0.1:8080}
+      ENABLE_API_REGISTER: ${ENABLE_API_REGISTER:-true}
+      ALLOW_PUBLIC_DOWNLOAD: ${ALLOW_PUBLIC_DOWNLOAD:-false}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-tls}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-}
+      RUST_LOG: ${RUST_LOG:-info}
+    secrets:
+      - source: database_url
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+      - source: secrets_key
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+      - source: api_key
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+    volumes:
+      - storage:/var/lib/dian-server
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    networks: [database, egress]
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
+      start_period: 2m
+      start_interval: 1s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 1G
+          pids: 512
+
+  mariadb-test:
+    <<: *mariadb
+    profiles: [test]
+    environment:
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+    tmpfs:
+      - /var/lib/mysql:uid=999,gid=999
+      - /run/mysqld:uid=999,gid=999
+      - /tmp:uid=999,gid=999
+    networks: [test]
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2G
+          pids: 256
+
+  test:
+    <<: *hardened
+    profiles: [test]
+    build:
+      context: .
+      target: test
+    pull_policy: build
+    environment:
+      DIAN_SERVER_TEST_MYSQL: mysql://root@mariadb-test:3306
+    tmpfs:
+      - /tmp:uid=10001,gid=10001
+    volumes:
+      - cargo-home:/cargo
+      - cargo-target:/target
+      - /reports
+    networks: [test, egress]
+    depends_on:
+      mariadb-test:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+          memory: 4G
+          pids: 4096
+    command:
+      - sh
+      - -ceu
+      - |
+        cargo fmt --check
+        cargo clippy --locked --all-targets -- -D warnings
+        cargo clippy --locked --all-targets --message-format=json -- -D warnings > /reports/clippy.json
+        cargo llvm-cov clean --workspace
+        cargo llvm-cov --locked --remap-path-prefix --no-report
+        cargo llvm-cov report --remap-path-prefix --fail-under-lines 100
+        cargo llvm-cov report --remap-path-prefix --lcov --output-path /reports/lcov.info
+        cargo audit
+        cargo publish --dry-run --locked
+
+networks:
+  database:
+    internal: true
+  test:
+    internal: true
+  egress:
+
+volumes:
+  mariadb:
+  storage:
+  cargo-home:
+  cargo-target:
+
+secrets:
+  db_password:
+    environment: DB_PASSWORD
+  db_root_password:
+    environment: DB_ROOT_PASSWORD
+  database_url:
+    environment: DATABASE_URL
+  secrets_key:
+    environment: SECRETS_KEY
+  api_key:
+    environment: API_KEY

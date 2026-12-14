@@ -1,0 +1,60 @@
+{
+  "number": 984000002,
+  "type_document_id": 11,
+  "date": "2026-12-11",
+  "time": "16:00:00",
+  "prefix": "SEDS",
+  "resolution_number": "18760000011",
+  "sendmail": false,
+  "notes": "Compra a no obligado",
+  "establishment_name": "PLANTA",
+  "seller": {
+    "identification_number": "1094950123",
+    "dv": "6",
+    "name": "PROVEEDOR NO OBLIGADO",
+    "phone": "3111111111",
+    "address": "VEREDA LA PAZ",
+    "email": "proveedor@example.com",
+    "merchant_registration": "0000000",
+    "type_document_identification_id": 5,
+    "type_organization_id": 2,
+    "type_liability_id": 117,
+    "type_regime_id": 2,
+    "municipality_id": 820,
+    "postal_zone_code": "630001"
+  },
+  "payment_form": {
+    "payment_form_id": 1,
+    "payment_method_id": 10
+  },
+  "legal_monetary_totals": {
+    "line_extension_amount": "50000.00",
+    "tax_exclusive_amount": "0.00",
+    "tax_inclusive_amount": "50000.00",
+    "payable_amount": "50000.00"
+  },
+  "with_holding_tax_total": [
+    {
+      "tax_id": 6,
+      "tax_amount": "1750.00",
+      "percent": "3.50",
+      "taxable_amount": "50000.00"
+    }
+  ],
+  "invoice_lines": [
+    {
+      "unit_measure_id": 70,
+      "invoiced_quantity": "1",
+      "line_extension_amount": "50000.00",
+      "free_of_charge_indicator": false,
+      "tax_totals": [],
+      "description": "COMPRA DE CAFE",
+      "code": "CAFE-1",
+      "type_item_identification_id": 4,
+      "price_amount": "50000.00",
+      "base_quantity": "1",
+      "type_generation_transmition_id": 1,
+      "start_date": "2026-12-11"
+    }
+  ]
+}

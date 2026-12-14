@@ -1,0 +1,49 @@
+{
+  "number": 1,
+  "type_document_id": 13,
+  "date": "2026-12-11",
+  "time": "16:30:00",
+  "prefix": "NAS",
+  "sendmail": false,
+  "discrepancyresponsecode": 1,
+  "seller": {
+    "identification_number": "1094950123",
+    "dv": "6",
+    "name": "PROVEEDOR NO OBLIGADO",
+    "phone": "3111111111",
+    "address": "VEREDA LA PAZ",
+    "email": "proveedor@example.com",
+    "merchant_registration": "0000000",
+    "type_document_identification_id": 5,
+    "type_organization_id": 2,
+    "type_liability_id": 117,
+    "type_regime_id": 2,
+    "municipality_id": 820,
+    "postal_zone_code": "630001"
+  },
+  "billing_reference": {
+    "number": "SEDS984000001",
+    "uuid": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "issue_date": "2026-12-11"
+  },
+  "legal_monetary_totals": {
+    "line_extension_amount": "10000.00",
+    "tax_exclusive_amount": "0.00",
+    "tax_inclusive_amount": "10000.00",
+    "payable_amount": "10000.00"
+  },
+  "credit_note_lines": [
+    {
+      "unit_measure_id": 70,
+      "invoiced_quantity": "1",
+      "line_extension_amount": "10000.00",
+      "free_of_charge_indicator": false,
+      "tax_totals": [],
+      "description": "DEVOLUCION CAFE",
+      "code": "CAFE-1",
+      "type_item_identification_id": 4,
+      "price_amount": "10000.00",
+      "base_quantity": "1"
+    }
+  ]
+}
