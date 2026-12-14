@@ -2,6 +2,7 @@ mod administration;
 mod administration_portals;
 mod administration_tools;
 mod administration_ui;
+mod apidian_routes;
 mod batches;
 mod catalogs;
 mod companies;
