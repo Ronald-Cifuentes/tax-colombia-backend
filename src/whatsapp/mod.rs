@@ -12,6 +12,7 @@ use sqlx::{FromRow, MySqlPool};
 use crate::api::{Body, Failure, Platform};
 use crate::colombian_time;
 use crate::companies::{Tenant, moment};
+use crate::documents::flag;
 use crate::outbound;
 use crate::validation::{self, Lookup, Rules};
 
@@ -233,10 +234,7 @@ async fn send_pdf(
         },
     )
     .await?;
-    if matches!(data["send_whatsapp"], Value::Bool(false))
-        || data["send_whatsapp"] == json!(0)
-        || data["send_whatsapp"] == json!("0")
-    {
+    if !flag(&data, "send_whatsapp") {
         return Ok(
             Json(json!({"success": true, "message": "No se requirió envío por WhatsApp"}))
                 .into_response(),

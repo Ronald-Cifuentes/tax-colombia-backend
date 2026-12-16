@@ -35,6 +35,7 @@ mod unregistered;
 mod validation;
 mod webhooks;
 mod whatsapp;
+mod xml;
 
 use std::process::ExitCode;
 

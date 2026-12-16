@@ -13,6 +13,7 @@ use crate::access::{self, Operator};
 use crate::administration::{self, Administrator};
 use crate::api::{Body, Failure, Platform, retried};
 use crate::colombian_time;
+use crate::documents::flag;
 use crate::secrets::Vault;
 use crate::validation::{self, Lookup, Rules};
 
@@ -141,10 +142,6 @@ fn text(data: &Value, field: &str) -> Option<String> {
 
 fn number(data: &Value, field: &str) -> Option<u64> {
     text(data, field).and_then(|value| value.parse().ok())
-}
-
-fn flag(data: &Value, field: &str) -> bool {
-    matches!(data.get(field), Some(Value::Bool(true))) || text(data, field).as_deref() == Some("1")
 }
 
 fn minute(moment: NaiveDateTime) -> NaiveDateTime {
@@ -343,7 +340,7 @@ async fn insert_company(
         .bind(number(data, "type_plan3_id").unwrap_or(0))
         .bind(number(data, "type_plan4_id").unwrap_or(0))
         .bind(number(data, "absolut_plan_documents"))
-        .bind(data.get("state").is_none_or(|_| flag(data, "state")))
+        .bind(data.get("state").is_none_or(Value::is_null) || flag(data, "state"))
         .bind(dates.first)
         .bind(dates.second)
         .bind(dates.third)

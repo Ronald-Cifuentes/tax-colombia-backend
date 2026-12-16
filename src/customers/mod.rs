@@ -12,7 +12,7 @@ use crate::api::{Body, Failure, Platform};
 use crate::colombian_time;
 use crate::companies::{CertificateState, Tenant, by_identification, certificate_state};
 use crate::dian_gateway::envelope_json;
-use crate::documents::{self, Recipient, send_document_mail, text};
+use crate::documents::{self, Recipient, flag, send_document_mail, text};
 use crate::mail::{Letter, Smtp};
 use crate::portals::recovery::{self, Party};
 use crate::validation::{self, Lookup, Rules};
@@ -167,15 +167,14 @@ pub async fn register_counterparty(
     party: &Value,
 ) -> Result<(), Failure> {
     let counterparty = Counterparty::of(party);
-    let flag = |field: &str| {
-        matches!(data.get(field), Some(Value::Bool(true)))
-            || data.get(field).and_then(text).as_deref() == Some("1")
-    };
-    let notify = if platform.settings.documents.send_customer_credentials {
-        flag("sendmail")
-    } else {
-        flag("send_customer_credentials")
-    };
+    let notify = flag(
+        data,
+        if platform.settings.documents.send_customer_credentials {
+            "sendmail"
+        } else {
+            "send_customer_credentials"
+        },
+    );
     upsert(platform, tenant, &counterparty, notify).await
 }
 
@@ -192,7 +191,7 @@ async fn register(
         },
     )
     .await?;
-    let notify = matches!(data.get("sendnotification"), Some(Value::Bool(true)));
+    let notify = flag(&data, "sendnotification");
     upsert(&platform, &tenant, &Counterparty::of(&data), notify).await?;
     Ok(Json(
         json!({"success": true, "message": "Cliente creado/actualizado con exito."}),
@@ -294,12 +293,11 @@ async fn deliver(
     } else {
         data.get("alternate_email").and_then(text).or(email.clone())
     };
-    let mut recipients: Vec<String> =
-        if data.get("only_send_to_cc_list") == Some(&Value::Bool(true)) {
-            Vec::new()
-        } else {
-            primary.into_iter().collect()
-        };
+    let mut recipients: Vec<String> = if flag(data, "only_send_to_cc_list") {
+        Vec::new()
+    } else {
+        primary.into_iter().collect()
+    };
     recipients.extend(
         data.get("email_cc_list")
             .and_then(Value::as_array)

@@ -9,6 +9,7 @@ use crate::access::{self, Operator};
 use crate::api::{Body, Failure, Platform};
 use crate::colombian_time;
 use crate::companies::{User, moment};
+use crate::documents::flag;
 use crate::validation::{self, Lookup, Rules};
 
 const RULES: &str = "
@@ -107,9 +108,7 @@ async fn store(
     };
     let nit = text("identification_number").unwrap_or_default();
     let password = text("password").unwrap_or_else(|| access::random_password(16));
-    let state = !matches!(data["state"], Value::Bool(false))
-        && data["state"] != json!(0)
-        && data["state"] != json!("0");
+    let state = data.get("state").is_none_or(Value::is_null) || flag(&data, "state");
     let now = colombian_time::now();
     let hashed = access::hash_password(&password);
     if find(&platform.database, &nit).await?.is_some() {

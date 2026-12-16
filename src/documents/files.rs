@@ -49,7 +49,7 @@ pub async fn write_public(
 
 #[must_use]
 pub fn attached_name(xml_file_name: &str) -> String {
-    ["fv", "ncq", "nd", "ni", "dse", "ads", "nc"]
+    ["fv", "ncq", "nd", "ni", "dse", "ads", "nc", "ar"]
         .iter()
         .fold(xml_file_name.to_owned(), |name, prefix| {
             name.replace(prefix, "ad")

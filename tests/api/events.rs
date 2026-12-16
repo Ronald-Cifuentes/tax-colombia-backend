@@ -1,11 +1,14 @@
+use std::io::{Cursor, Read};
+
 use axum::http::StatusCode;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use serde_json::{Value, json};
+use zip::ZipArchive;
 
 use crate::support::{
-    ACCEPTED, answer_as, application, attached_document, call, configure, fake_dian, get, invoice,
-    post, register, settings, status, status_answer, xml_by_key,
+    ACCEPTED, answer_as, application, attached_document, call, configure, fake_dian, fake_smtp,
+    get, invoice, post, register, settings, status, status_answer, xml_by_key,
 };
 
 const SUPPLIER: &str = "900765432";
@@ -46,7 +49,7 @@ async fn radian_events_are_signed_sent_and_recorded() {
     );
 
     dian.answer("SendEventUpdateStatus", 200, event_answer(true));
-    let request = json!({"event_id": 1, "base64_attacheddocument_name": "ad0900765432.xml", "base64_attacheddocument": STANDARD.encode(&attached), "sendmail": false});
+    let request = json!({"event_id": 1, "base64_attacheddocument_name": "ad0900765432.xml", "base64_attacheddocument": STANDARD.encode(&attached), "sendmail": true});
     let sent = post(&app, "/api/ubl2.1/send-event", token, request).await;
     assert_eq!(sent["success"], true, "{sent}");
     assert_eq!(
@@ -336,4 +339,109 @@ async fn radian_events_are_signed_sent_and_recorded_3(
     .await
     .json();
     assert_eq!(empty["message"], "Sin eventos!");
+}
+
+fn attachment(message: &str) -> Vec<u8> {
+    let part = &message[message
+        .find("Content-Disposition: attachment")
+        .expect("attachment")..];
+    let start = part.find("\n\n").expect("attachment body") + 2;
+    let end = part[start..]
+        .find("\n--")
+        .map_or(part.len(), |end| start + end);
+    STANDARD
+        .decode(part[start..end].replace('\n', ""))
+        .expect("base64 attachment")
+}
+
+#[tokio::test]
+async fn accepted_events_are_printed_and_mailed_with_their_attached_document() {
+    let (dian_url, dian) = fake_dian::start().await;
+    let (smtp_port, mailbox) = fake_smtp::start().await;
+    let mut configured = settings(&dian_url);
+    configured.mail.host = "127.0.0.1".to_owned();
+    configured.mail.port = smtp_port;
+    configured.mail.encryption = "none".to_owned();
+    configured.mail.from_address = "eventos@empresa.test".to_owned();
+    let app = application(configured).await;
+    let company = register(&app).await;
+    configure(&app, &company).await;
+    dian.answer("SendEventUpdateStatus", 200, event_answer(true));
+    let request = json!({"event_id": 1, "base64_attacheddocument_name": "ad0900765432.xml", "base64_attacheddocument": STANDARD.encode(attached_document(&company.nit)),
+        "sendmail": true, "sendmailtome": "1", "email_cc_list": [{"email": "contabilidad@empresa.test"}]});
+    let sent = post(
+        &app,
+        "/api/ubl2.1/send-event",
+        Some(&company.token),
+        request,
+    )
+    .await;
+    assert_eq!(sent["success"], true, "{sent}");
+
+    let messages = mailbox.received();
+    assert_eq!(messages.len(), 3);
+    let recipients = [
+        "cliente@example.com",
+        company.email.as_str(),
+        "contabilidad@empresa.test",
+    ];
+    for (message, recipient) in messages.iter().zip(recipients) {
+        assert!(message.contains(&format!("To: {recipient}")), "{message}");
+    }
+    let unfolded = messages[0].replace("\n ", " ");
+    assert!(
+        unfolded.contains(&format!(
+            "Evento;FEPV1234;{};EMPRESA DE PRUEBAS SAS;{SUPPLIER}FEPV1234030;030",
+            company.nit
+        )),
+        "{unfolded}"
+    );
+    let mut archive = ZipArchive::new(Cursor::new(attachment(&messages[0]))).expect("zip");
+    let names: Vec<String> = archive
+        .file_names()
+        .map(|name| name.expect("zip entry name").into_owned())
+        .collect();
+    let container = names
+        .iter()
+        .filter_map(|name| name.strip_suffix(".xml"))
+        .find(|name| name.starts_with(&format!("ad030{:0>10}000", company.nit)))
+        .expect("attached document")
+        .to_owned();
+    assert_eq!(names.len(), 2);
+    assert!(names.contains(&format!("{container}.pdf")), "{names:?}");
+    let mut attached = String::new();
+    archive
+        .by_name(&format!("{container}.xml"))
+        .expect("attached document")
+        .read_to_string(&mut attached)
+        .expect("utf8");
+    assert!(attached.contains("<AttachedDocument") && attached.contains("ApplicationResponse"));
+    let key = format!("030-{}-FEPV-FEPV1234", company.nit);
+    for (file, start) in [
+        (format!("EVS-{}FEPV1234030.pdf", company.nit), "%PDF"),
+        (format!("EVS-{key}.zip"), "PK"),
+        (format!("EV-{key}.xml"), "<?xml"),
+        (format!("ReqEV-{key}.xml"), "<"),
+        (format!("RptaEV-{key}.xml"), "<"),
+    ] {
+        let stored = call(
+            &app,
+            "GET",
+            &format!("/api/invoice/{}/{file}", company.nit),
+            None,
+            None,
+        )
+        .await;
+        assert!(stored.body.starts_with(start.as_bytes()), "{file}");
+    }
+    let tacit = json!({"event_id": 5, "base64_attacheddocument_name": "ad0900765432.xml", "base64_attacheddocument": STANDARD.encode(attached_document(&company.nit)), "sendmail": true});
+    let accepted = post(&app, "/api/ubl2.1/send-event", Some(&company.token), tacit).await;
+    assert_eq!(accepted["success"], true, "{accepted}");
+    let messages = mailbox.received();
+    assert_eq!(messages.len(), 4);
+    assert!(
+        messages[3].contains(&format!("To: {}", company.email)),
+        "{}",
+        messages[3]
+    );
 }

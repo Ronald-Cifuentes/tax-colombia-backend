@@ -13,6 +13,7 @@ use dian::header::{Issuer, Moment};
 use dian::unique_code::{Stamp, Stamped, stamp};
 use dian_signature::{EnvelopedSignature, sign_document};
 use dian_transmission::{GetXmlByDocumentKey, Operation, SendEventUpdateStatus};
+use roxmltree::{Document, Node};
 use serde_json::{Value, json};
 use sqlx::MySqlPool;
 
@@ -29,7 +30,9 @@ use crate::portals;
 use crate::purchases;
 use crate::storage::Location;
 use crate::validation;
+use crate::xml;
 
+mod delivery;
 #[cfg(test)]
 mod tests;
 
@@ -89,6 +92,16 @@ pub fn synthetic_attachment(invoice: &str) -> String {
     )
 }
 
+fn embedded(attached: &str, read: impl FnOnce(Node) -> String) -> String {
+    purchases::embedded_invoice(attached)
+        .and_then(|invoice| {
+            Document::parse(&invoice)
+                .ok()
+                .map(|document| read(document.root_element()))
+        })
+        .unwrap_or_default()
+}
+
 async fn mark(
     database: &MySqlPool,
     tenant: &Tenant,
@@ -138,6 +151,7 @@ impl Emission<'_> {
         &self,
         request: &EventRequest,
         invoice: &ReceivedInvoice,
+        today: Moment<'_>,
     ) -> Result<(Stamped, String), Failure> {
         let company = documents::engine_company(self.tenant);
         let (environment, currency) =
@@ -149,21 +163,7 @@ impl Emission<'_> {
             currency,
             catalog_url: documents::catalog_url(self.environment),
         };
-        let now = colombian_time::now();
-        let (issue_date, issue_time) = (
-            now.format("%Y-%m-%d").to_string(),
-            now.format("%H:%M:%S").to_string(),
-        );
-        let unsigned = render_event(
-            request,
-            invoice,
-            &issuer,
-            Moment {
-                date: &issue_date,
-                time: &issue_time,
-            },
-        )
-        .map_err(Failure::rejected)?;
+        let unsigned = render_event(request, invoice, &issuer, today).map_err(Failure::rejected)?;
         let stamped = stamp(
             &unsigned,
             &Stamp {
@@ -173,7 +173,7 @@ impl Emission<'_> {
             },
         )
         .map_err(Failure::internal)?;
-        let signing_time = format!("{issue_date}T{issue_time}.000-05:00");
+        let signing_time = format!("{}T{}.000-05:00", today.date, today.time);
         let signature = EnvelopedSignature {
             credentials: &self.inquiry.credentials,
             extension_content_position: documents::signature_slot(&stamped.xml),
@@ -186,42 +186,67 @@ impl Emission<'_> {
 
     async fn packaged(
         &self,
-        code: &str,
-        invoice: &ReceivedInvoice,
+        (code, key): (&str, &str),
         stamped: &Stamped,
         signed: &str,
-    ) -> Result<String, Failure> {
+        (printed, pdf): (&str, &[u8]),
+    ) -> Result<(String, String), Failure> {
         let nit = &self.tenant.company.identification_number;
         let counter =
             documents::counter(&self.platform.database, self.tenant.company.id, 8).await?;
         let name = format!("ar{code}{}", documents::dian_name("", nit, counter));
         let package = dian_transmission::package(&format!("{name}.xml"), signed)
             .map_err(Failure::internal)?;
+        let zipped = STANDARD.decode(&package).map_err(Failure::internal)?;
         for (file, bytes) in [
-            (
-                format!("EV-{code}-{}.xml", invoice.number),
-                stamped.xml.as_bytes(),
-            ),
-            (
-                format!("EVS-{code}-{}.xml", invoice.number),
-                signed.as_bytes(),
-            ),
+            (format!("EV-{key}.xml"), stamped.xml.as_bytes()),
+            (format!("EVS-{key}.xml"), signed.as_bytes()),
+            (format!("EVS-{key}.zip"), zipped.as_slice()),
+            (printed.to_owned(), pdf),
         ] {
             let location =
                 Failure::invariant(Location::public(nit, &file), "safe event file name")?;
             self.platform.storage.write(&location, bytes).await?;
         }
-        Ok(package)
+        Ok((name, package))
     }
 
-    async fn emit(&self, data: &Value, invoice: &ReceivedInvoice) -> Result<Response, Failure> {
+    async fn emit(
+        &self,
+        data: &Value,
+        invoice: &ReceivedInvoice,
+        attached: &str,
+    ) -> Result<Response, Failure> {
         let request: EventRequest =
             serde_json::from_value(data.clone()).map_err(Failure::rejected)?;
-        let (stamped, signed) = self.sealed(&request, invoice)?;
+        let now = colombian_time::now();
+        let (issue_date, issue_time) = (
+            now.format("%Y-%m-%d").to_string(),
+            now.format("%H:%M:%S").to_string(),
+        );
+        let today = Moment {
+            date: &issue_date,
+            time: &issue_time,
+        };
+        let (stamped, signed) = self.sealed(&request, invoice, today)?;
         let code = catalog::events()
             .get(request.event_id.0)
             .map_or("", |event| event.code);
-        let package = self.packaged(code, invoice, &stamped, &signed).await?;
+        let nit = &self.tenant.company.identification_number;
+        let prefix = embedded(attached, |root| {
+            xml::first(root, "Prefix").unwrap_or_default().to_owned()
+        });
+        let key = format!("{code}-{nit}-{prefix}-{}", invoice.number);
+        let printed = format!("EVS-{nit}{}{code}.pdf", invoice.number);
+        let pdf = self.print(&request, invoice, &stamped, today).await?;
+        let (name, package) = self
+            .packaged(
+                (code, &key),
+                &stamped,
+                &signed,
+                (printed.as_str(), pdf.as_slice()),
+            )
+            .await?;
         let operation = SendEventUpdateStatus {
             content_file: &package,
         };
@@ -231,7 +256,7 @@ impl Emission<'_> {
             self.inquiry,
             &operation,
             self.environment,
-            None,
+            Some(("EV", &key)),
         )
         .await?
         {
@@ -267,6 +292,23 @@ impl Emission<'_> {
                 .webhooks
                 .notify(self.tenant.company.id, "event.registered", announced)
                 .await?;
+        }
+        if let Some(accepted) = parsed.as_ref().filter(|response| response.is_valid)
+            && documents::flag(data, "sendmail")
+        {
+            let sent = delivery::Sent {
+                data,
+                tacit: u64::from(request.event_id.0) == TACIT_ACCEPTANCE,
+                received: attached,
+                signed: &signed,
+                code: &stamped.code,
+                answer: accepted,
+                name: &name,
+                pdf: &printed,
+            };
+            if let Err(error) = self.mail(sent).await {
+                tracing::warn!(?error, "event email failed");
+            }
         }
         Ok(Json(reply).into_response())
     }
@@ -308,7 +350,7 @@ async fn send_event(
         .and_then(Value::as_str)
         .and_then(|encoded| STANDARD.decode(encoded).ok())
         .map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
-    let Some(attached) = decoded.filter(|xml| roxmltree::Document::parse(xml).is_ok()) else {
+    let Some(attached) = decoded.filter(|xml| Document::parse(xml).is_ok()) else {
         return Ok(Json(json!({"success": false, "message": "El archivo no se pudo cargar, revise los problemas asociados"})).into_response());
     };
     let Ok(invoice) = ReceivedInvoice::from_attached_document(&attached) else {
@@ -329,7 +371,7 @@ async fn send_event(
         software: &software,
         environment,
     }
-    .emit(&data, &invoice)
+    .emit(&data, &invoice, &attached)
     .await
 }
 
@@ -410,7 +452,7 @@ async fn send_event_data(
         software: &software,
         environment,
     }
-    .emit(&data, &invoice)
+    .emit(&data, &invoice, &attached)
     .await
 }
 

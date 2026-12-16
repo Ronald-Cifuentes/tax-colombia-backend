@@ -15,7 +15,7 @@ use crate::api::{Body, Failure, Platform};
 use crate::colombian_time;
 use crate::companies::{CertificateState, Software, Tenant, certificate_state};
 use crate::dian_gateway::envelope_json;
-use crate::documents::{self, Attachment, text};
+use crate::documents::{self, Attachment, flag, text};
 use crate::plans::{self, Quota};
 use crate::storage::Location;
 use crate::validation::{self, Errors, Lookup, Rules};
@@ -228,11 +228,10 @@ async fn status(
         Ok(inquiry) => inquiry,
         Err(refusal) => return Ok(refusal),
     };
-    let flagged = |name: &str| data.get(name) == Some(&Value::Bool(true));
     let company = &tenant.company;
-    let environment = company.environment_for(if flagged("is_payroll") {
+    let environment = company.environment_for(if flag(&data, "is_payroll") {
         9
-    } else if flagged("is_eqdoc") {
+    } else if flag(&data, "is_eqdoc") {
         15
     } else {
         1
@@ -257,7 +256,7 @@ async fn status(
         .and_then(Value::as_str)
         .unwrap_or_default();
     let (code, attached) = match GetStatus::response(&answer) {
-        Ok(response) if response.is_valid && !flagged("is_payroll") => (
+        Ok(response) if response.is_valid && !flag(&data, "is_payroll") => (
             response.xml_document_key.clone().unwrap_or_default(),
             regenerate(&platform, &tenant, &inquiry, &response, prefix, environment)
                 .await?
@@ -421,14 +420,13 @@ pub async fn xml_by_key(
         Err(refusal) => return Ok(Err(refusal)),
     };
     let company = &tenant.company;
-    let environment =
-        company.environment_for(if data.get("is_event") == Some(&Value::Bool(true)) {
-            8
-        } else if data.get("is_payroll") == Some(&Value::Bool(true)) {
-            9
-        } else {
-            1
-        });
+    let environment = company.environment_for(if flag(data, "is_event") {
+        8
+    } else if flag(data, "is_payroll") {
+        9
+    } else {
+        1
+    });
     Ok(ask(
         platform,
         tenant,

@@ -20,10 +20,10 @@ mod record;
 #[cfg(test)]
 mod tests;
 
-pub use delivery::{Attachment, attachment};
+pub use delivery::{Attachment, attachment, recipients};
 pub use files::attached_name;
 pub use files::{counter, dian_name};
-pub use letters::{Recipient, escape, send_document_mail};
+pub use letters::{Recipient, escape, package, send_document_mail};
 pub use pipeline::{
     Delivery, UNAVAILABLE, catalog_url, engine_company, exchange, id, issue, issuer_codes,
     signature_slot,
@@ -102,9 +102,7 @@ impl Kind {
 
     #[must_use]
     pub fn line_for(&self, data: &Value) -> Line {
-        let equivalent = matches!(data.get("is_eqdoc"), Some(Value::Bool(true)))
-            || data.get("is_eqdoc").and_then(text).as_deref() == Some("1");
-        if equivalent {
+        if flag(data, "is_eqdoc") {
             Line::EquivalentDocuments
         } else {
             self.line
@@ -355,6 +353,18 @@ pub fn text(value: &Value) -> Option<String> {
         Value::String(text) => Some(text.clone()),
         Value::Number(number) => Some(number.to_string()),
         _ => None,
+    }
+}
+
+#[must_use]
+pub fn flag(data: &Value, field: &str) -> bool {
+    match data.get(field) {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(value)) => *value,
+        Some(Value::Number(number)) => number.as_f64().is_some_and(|value| value != 0.0),
+        Some(Value::String(text)) => !matches!(text.as_str(), "" | "0"),
+        Some(Value::Array(items)) => !items.is_empty(),
+        Some(Value::Object(fields)) => !fields.is_empty(),
     }
 }
 

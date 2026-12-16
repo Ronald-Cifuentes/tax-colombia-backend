@@ -749,6 +749,18 @@ async fn simplified_regime_companies_default_to_their_tax() {
 }
 
 #[tokio::test]
+async fn identifiers_sent_as_true_are_stored_as_one() {
+    let app = application(settings("http://127.0.0.1:9/dian")).await;
+    let nit = nit();
+    let dv = check_digit(&nit);
+    let mut body = company_body(&format!("{nit}@verdadero.test"));
+    body["language_id"] = json!(true);
+    let path = format!("/api/ubl2.1/config/{nit}/{dv}");
+    let created = post(&app, &path, Some(operator_key()), body).await;
+    assert_eq!(created["company"]["language_id"], 1, "{created}");
+}
+
+#[tokio::test]
 async fn empty_passwords_are_missing_passwords() {
     let app = application(settings("http://127.0.0.1:9/dian")).await;
     let company = register(&app).await;

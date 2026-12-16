@@ -9,6 +9,7 @@ use crate::access::Operator;
 use crate::api::{Body, Failure, Platform};
 use crate::colombian_time;
 use crate::companies::{self, Company, Tenant, moment, stored_moment};
+use crate::documents::flag;
 use crate::validation::{self, Lookup, Rules};
 
 #[cfg(test)]
@@ -244,9 +245,7 @@ async fn store(
         .as_str()
         .map(str::to_owned)
         .or_else(|| existing.as_ref().map(|plan| plan.name.clone()));
-    let state = !matches!(data["state"], Value::Bool(false))
-        && data["state"] != json!(0)
-        && data["state"] != json!("0");
+    let state = data.get("state").is_none_or(Value::is_null) || flag(&data, "state");
     let now = colombian_time::now();
     sqlx::query(
         "INSERT INTO type_plans (id, name, qty_docs_invoice, qty_docs_payroll, qty_docs_radian, qty_docs_ds, period, state, observations, \

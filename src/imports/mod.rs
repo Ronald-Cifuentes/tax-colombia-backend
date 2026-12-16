@@ -13,6 +13,7 @@ use crate::customers;
 use crate::documents::{self, Attachment};
 use crate::inquiries::{self, Inquiry};
 use crate::storage::Location;
+use crate::xml::{first, path, text_at};
 
 #[cfg(test)]
 mod tests;
@@ -23,24 +24,8 @@ pub fn routes() -> Router<Platform> {
     Router::new().route("/add-customers-documentos-xml/{nit}", post(organize))
 }
 
-fn child<'a, 'input>(node: Node<'a, 'input>, path: &[&str]) -> Option<Node<'a, 'input>> {
-    path.iter().try_fold(node, |current, name| {
-        current
-            .children()
-            .find(|candidate| candidate.tag_name().name() == *name)
-    })
-}
-
-fn text_at(node: Node, path: &[&str]) -> String {
-    child(node, path)
-        .and_then(|found| found.text())
-        .unwrap_or_default()
-        .trim()
-        .to_owned()
-}
-
-fn amount_at(node: Node, path: &[&str]) -> f64 {
-    text_at(node, path).parse().unwrap_or_default()
+fn amount_at(node: Node, steps: &[&str]) -> f64 {
+    text_at(node, steps).parse().unwrap_or_default()
 }
 
 #[derive(Debug, PartialEq)]
@@ -69,17 +54,13 @@ pub fn imported(xml: &str) -> Option<Imported> {
         "DebitNote" => 5,
         _ => return None,
     };
-    let party = child(root, &["AccountingCustomerParty", "Party"])?;
+    let party = path(root, &["AccountingCustomerParty", "Party"])?;
     let totals = if type_document_id == 5 {
         "RequestedMonetaryTotal"
     } else {
         "LegalMonetaryTotal"
     };
-    let prefix = root
-        .descendants()
-        .find(|node| node.tag_name().name() == "Prefix")
-        .and_then(|node| node.text())
-        .map(str::to_owned);
+    let prefix = first(root, "Prefix").map(str::to_owned);
     let time = text_at(root, &["IssueTime"]);
     Some(Imported {
         type_document_id,

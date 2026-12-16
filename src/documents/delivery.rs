@@ -15,7 +15,7 @@ use super::letters::{Recipient, send_document_mail};
 use super::pipeline::{Files, Issued, engine_company, exchange, issuer_codes};
 use super::printing::{self, Printing};
 use super::record::{self, changed};
-use super::text;
+use super::{flag, text};
 use crate::api::{Failure, Platform};
 use crate::companies::Tenant;
 use crate::dian_gateway::envelope_json;
@@ -189,29 +189,11 @@ async fn annexes(issued: &Issued<'_>, attached: &str) -> Result<(), Failure> {
     Ok(())
 }
 
-async fn mail(issued: &Issued<'_>, document_id: u64, attached: &str) -> Result<bool, Failure> {
-    let data = &issued.signed.request;
-    let wanted = matches!(data.get("sendmail"), Some(Value::Bool(true)))
-        || data.get("sendmail").and_then(text).as_deref() == Some("1");
-    let context = issued.context;
-    let counterparty = &data[context.line.counterparty()];
-    let nit = counterparty
-        .get("identification_number")
-        .and_then(text)
-        .unwrap_or_default();
-    let point_of_sale = data.get("email_pos_customer").and_then(Value::as_str);
-    if !wanted || (nit == "222222222222" && point_of_sale.is_none()) {
-        return Ok(false);
-    }
-    let document = record::by_id(&issued.platform.database, document_id).await?;
-    let name = counterparty.get("name").and_then(text).unwrap_or_default();
-    let primary = point_of_sale
-        .map(str::to_owned)
-        .or_else(|| counterparty.get("email").and_then(text))
-        .unwrap_or_default();
+#[must_use]
+pub fn recipients(data: &Value, primary: String, own: &str) -> Vec<(String, bool)> {
     let mut recipients = vec![(primary, true)];
-    if matches!(data.get("sendmailtome"), Some(Value::Bool(true))) {
-        recipients.push((context.tenant.user.email.clone(), false));
+    if flag(data, "sendmailtome") {
+        recipients.push((own.to_owned(), false));
     }
     recipients.extend(
         data.get("email_cc_list")
@@ -221,8 +203,30 @@ async fn mail(issued: &Issued<'_>, document_id: u64, attached: &str) -> Result<b
             .filter_map(|entry| entry.get("email").and_then(Value::as_str))
             .map(|email| (email.to_owned(), false)),
     );
+    recipients
+}
+
+async fn mail(issued: &Issued<'_>, document_id: u64, attached: &str) -> Result<(), Failure> {
+    let data = &issued.signed.request;
+    let wanted = flag(data, "sendmail");
+    let context = issued.context;
+    let counterparty = &data[context.line.counterparty()];
+    let nit = counterparty
+        .get("identification_number")
+        .and_then(text)
+        .unwrap_or_default();
+    let point_of_sale = data.get("email_pos_customer").and_then(Value::as_str);
+    if !wanted || (nit == "222222222222" && point_of_sale.is_none()) {
+        return Ok(());
+    }
+    let document = record::by_id(&issued.platform.database, document_id).await?;
+    let name = counterparty.get("name").and_then(text).unwrap_or_default();
+    let primary = point_of_sale
+        .map(str::to_owned)
+        .or_else(|| counterparty.get("email").and_then(text))
+        .unwrap_or_default();
     let mut delivered = true;
-    for (email, portal) in recipients {
+    for (email, portal) in recipients(data, primary, &context.tenant.user.email) {
         let recipient = Recipient {
             email: &email,
             name: &name,
@@ -246,7 +250,7 @@ async fn mail(issued: &Issued<'_>, document_id: u64, attached: &str) -> Result<b
     if delivered {
         record::mailed(&issued.platform.database, document_id).await?;
     }
-    Ok(delivered)
+    Ok(())
 }
 
 async fn whatsapp(issued: &Issued<'_>, names: &Names, accepted: bool) -> Result<Value, Failure> {
@@ -334,11 +338,9 @@ pub async fn conclude(
     };
     annexes(issued, &attached).await?;
     print(issued, names).await?;
-    let mailed = if accepted {
-        mail(issued, document_id, &attached).await?
-    } else {
-        false
-    };
+    if accepted {
+        mail(issued, document_id, &attached).await?;
+    }
     let whatsapp = whatsapp(
         issued,
         names,
@@ -359,8 +361,7 @@ pub async fn conclude(
         request: encoded(read_public(platform, nit, &names.request).await?),
         response: STANDARD.encode(answer),
         attached: STANDARD.encode(attached_xml),
-        mailed: mailed
-            || (accepted && issued.signed.request.get("sendmail") == Some(&Value::Bool(true))),
+        mailed: accepted && flag(&issued.signed.request, "sendmail"),
         whatsapp,
     };
     let message = if parsed.is_ok() || test_set {

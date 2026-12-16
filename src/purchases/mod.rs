@@ -16,11 +16,12 @@ use zip::ZipArchive;
 use crate::api::{Body, Failure, Platform};
 use crate::colombian_time;
 use crate::companies::Tenant;
-use crate::documents::text;
+use crate::documents::{flag, text};
 use crate::inquiries;
 use crate::records;
 use crate::storage::Location;
 use crate::validation::{Errors, nit_check_digit};
+use crate::xml::{first, path};
 
 const UNATTACHED: &str = "no-attached-document";
 
@@ -88,23 +89,8 @@ impl Purchase {
     }
 }
 
-fn path<'a, 'input>(node: Node<'a, 'input>, steps: &[&str]) -> Option<Node<'a, 'input>> {
-    steps.iter().try_fold(node, |current, step| {
-        current
-            .children()
-            .find(|child| child.tag_name().name() == *step)
-    })
-}
-
-fn first<'a>(document: &'a Document, name: &str) -> Option<&'a str> {
-    document
-        .descendants()
-        .find(|node| node.tag_name().name() == name)
-        .and_then(|node| node.text())
-}
-
-fn amount(document: &Document, name: &str) -> f64 {
-    first(document, name)
+fn amount(node: Node, name: &str) -> f64 {
+    first(node, name)
         .and_then(|value| value.trim().parse().ok())
         .unwrap_or_default()
 }
@@ -150,17 +136,17 @@ pub fn purchase(invoice: &str) -> Option<Purchase> {
             .map(str::to_owned)
         })
         .unwrap_or_default();
-    let code = first(&document, "InvoiceTypeCode")
+    let code = first(root, "InvoiceTypeCode")
         .unwrap_or_default()
         .trim()
         .to_owned();
-    let sale = amount(&document, "TaxInclusiveAmount");
-    let subtotal = amount(&document, "LineExtensionAmount");
+    let sale = amount(root, "TaxInclusiveAmount");
+    let subtotal = amount(root, "LineExtensionAmount");
     Some(Purchase {
         dv: nit_check_digit(&identification_number)
             .map(|digit| digit.to_string())
             .unwrap_or_default(),
-        name_seller: first(&document, "RegistrationName")
+        name_seller: first(root, "RegistrationName")
             .unwrap_or_default()
             .trim()
             .to_owned(),
@@ -170,33 +156,27 @@ pub fn purchase(invoice: &str) -> Option<Purchase> {
             .map_or(1, |kind| kind.id),
         customer: party("AccountingCustomerParty", "CompanyID"),
         customer_name,
-        prefix: first(&document, "Prefix")
-            .unwrap_or_default()
-            .trim()
-            .to_owned(),
+        prefix: first(root, "Prefix").unwrap_or_default().trim().to_owned(),
         number: path(root, &["ID"])
             .and_then(|node| node.text())
             .unwrap_or_default()
             .trim()
             .to_owned(),
-        cufe: first(&document, "UUID")
-            .unwrap_or_default()
-            .trim()
-            .to_owned(),
+        cufe: first(root, "UUID").unwrap_or_default().trim().to_owned(),
         date_issue: format!(
             "{} {}",
-            first(&document, "IssueDate").unwrap_or_default().trim(),
-            first(&document, "IssueTime")
+            first(root, "IssueDate").unwrap_or_default().trim(),
+            first(root, "IssueTime")
                 .unwrap_or_default()
                 .trim()
                 .replace("-05:00", "")
         ),
         sale,
-        total_discount: amount(&document, "AllowanceTotalAmount"),
+        total_discount: amount(root, "AllowanceTotalAmount"),
         subtotal,
         total_tax: sale - subtotal,
-        total: amount(&document, "PayableAmount"),
-        ambient_id: first(&document, "ProfileExecutionID")
+        total: amount(root, "PayableAmount"),
+        ambient_id: first(root, "ProfileExecutionID")
             .and_then(|value| value.trim().parse().ok())
             .unwrap_or(2),
         identification_number,
@@ -368,7 +348,7 @@ async fn load_by_cufe(
     if let Some(stored) = existing(&platform.database, &purchase).await? {
         return Ok(Json(json!({"success": true, "message": "El documento ya existe en la base de datos.", "data": stored, "already_exists": true})).into_response());
     }
-    if data.get("save") == Some(&Value::Bool(true)) {
+    if flag(&data, "save") {
         let file = keep_file(&platform, &tenant, &purchase, &invoice).await?;
         let stored = save(&platform, &purchase, Some(&file), UNATTACHED).await?;
         return Ok(Json(json!({"success": true, "message": "El documento fue cargado y guardado satisfactoriamente.", "data": stored, "saved": true})).into_response());

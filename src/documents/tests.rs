@@ -2,7 +2,7 @@ use serde_json::json;
 
 use super::files::{attached_name, document_files};
 use super::letters::thousands;
-use super::{CONTINGENCY, KINDS};
+use super::{CONTINGENCY, KINDS, flag};
 
 #[test]
 fn file_names_follow_apidian() {
@@ -25,6 +25,22 @@ fn file_names_follow_apidian() {
         attached_name("dse09018462800002500000001"),
         "ad09018462800002500000001"
     );
+    assert_eq!(
+        attached_name("ar03009018462800002500000001"),
+        "ad03009018462800002500000001"
+    );
+}
+
+#[test]
+fn flags_follow_php_truthiness() {
+    let data = json!({"yes": true, "no": false, "one": 1, "zero": 0.0, "text": "si", "empty": "", "nought": "0", "list": [0], "none": [], "map": {"a": 0}, "blank": {}, "null": null});
+    let truthy = ["yes", "one", "text", "list", "map"];
+    for field in [
+        "yes", "no", "one", "zero", "text", "empty", "nought", "list", "none", "map", "blank",
+        "null", "absent",
+    ] {
+        assert_eq!(flag(&data, field), truthy.contains(&field), "{field}");
+    }
 }
 
 #[test]
